@@ -1,32 +1,21 @@
 {
-  "started": "2026-12-28T01:40:03.936249+00:00",
+  "started": "2026-12-28T01:40:18.374067+00:00",
   "version": 3,
   "event": "workflow_dispatch",
-  "jobId": "job-002",
-  "outFile": "out-20261228-014003.json",
+  "jobId": "job-003",
+  "outFile": "out-20261228-014017.json",
   "cmds": [
     [
-      "health"
+      "sitemap"
     ],
     [
-      "exec",
-      "whoami"
-    ],
-    [
-      "exec",
-      "date"
-    ],
-    [
-      "exec",
-      "uname"
+      "deploy-table"
     ]
   ],
   "resultKeys": [
-    "health_",
-    "exec_whoami_",
-    "exec_date_",
-    "exec_uname_"
+    "sitemap_",
+    "deploy_table_"
   ],
   "done": true,
-  "remainingJobs": 1
+  "remainingJobs": 0
 }
