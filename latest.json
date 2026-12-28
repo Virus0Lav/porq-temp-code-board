@@ -1,21 +1,26 @@
 {
-  "started": "2026-12-28T01:40:18.374067+00:00",
-  "version": 3,
-  "event": "workflow_dispatch",
-  "jobId": "job-003",
-  "outFile": "out-20261228-014017.json",
+  "started": "2026-12-28T01:44:55.673771+00:00",
+  "version": 4,
+  "event": "push",
+  "jobId": "job-004",
+  "outFile": "out-20261228-014455.json",
   "cmds": [
     [
-      "sitemap"
+      "chain"
     ],
     [
-      "deploy-table"
+      "state"
+    ],
+    [
+      "exec",
+      "id"
     ]
   ],
   "resultKeys": [
-    "sitemap_",
-    "deploy_table_"
+    "chain_",
+    "state_",
+    "exec_id_"
   ],
   "done": true,
-  "remainingJobs": 0
+  "remainingJobs": 2
 }

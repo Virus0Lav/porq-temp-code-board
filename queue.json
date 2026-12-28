@@ -1,1 +1,24 @@
-{"jobs":[{"cmds":[["chain"],["state"],["exec","id"]],"id":"job-004"},{"cmds":[["health"],["exec","date"]],"id":"job-005"},{"cmds":[["sitemap"]],"id":"job-006"}]}
+{
+  "jobs": [
+    {
+      "cmds": [
+        [
+          "health"
+        ],
+        [
+          "exec",
+          "date"
+        ]
+      ],
+      "id": "job-005"
+    },
+    {
+      "cmds": [
+        [
+          "sitemap"
+        ]
+      ],
+      "id": "job-006"
+    }
+  ]
+}
