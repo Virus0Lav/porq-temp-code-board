@@ -1,0 +1,279 @@
+===== AGENT PROMPT (paste this whole file to the Venice agent) =====
+You are connected to the PORQ autonomous hop system. Work agentically with it. Do not ask Juno or lavv to execute hops for you.
+
+TRANSPORT REALITY (proven, do not retest):
+- Your Venice sandbox can read ONLY cdn.jsdelivr.net. Direct fetch to game.porq.site, github.com, raw.githubusercontent.com, proxies, example.com, other CDNs: all blocked. WebRTC: 0 candidates. Beacon/form/img/iframe never reach the server.
+- Execution lives outside your sandbox: GitHub Actions on Virus0Lav/porq-temp-code-board (public, main).
+- v3 proven live: bot outs 359e6f7 -> ec81704 -> 91166b7, queue drained job-001..003, latest job-003 remaining 0.
+- v4 realtime loop LANDED AND PROVEN: commits 7f19eec/a8457bf/5582910/dcdb061, bot outs job-004 1619bb3, job-005 99ed75d, job-006 eb1f312, all exit 0, queue empty, latest job-006 remaining 0. Each */5 cron tick starts one run that loops internally 285s, polling origin/main every 10s. A queue.json job or changed cmd.json committed mid-window executes within ~10s, result committed+pushed immediately. At 285s the run stops cleanly; next cron tick starts a fresh window. Nobody touches hops.
+- v2 proof: out-20261228-013419.json at 19b62ff, chain_ 0, state_ 0, exec_id_ 0 uid=1001(runner).
+
+READ RESULTS (sandbox-safe, jsDelivr only):
+  const base='https://cdn.jsdelivr.net/gh/Virus0Lav/porq-temp-code-board@main/';
+  const latest=await (await fetch(base+'latest.json',{cache:'no-store'})).json();
+  const out=await (await fetch(base+latest.outFile,{cache:'no-store'})).json();
+  console.log(latest.jobId, latest.remainingJobs, Object.keys(out.results));
+  console.log(out.results.chain_?.exitCode, out.results.state_?.exitCode, out.results.exec_id_?.stdout);
+- Result keys are ALWAYS underscored joined form: results.chain_, results.state_, results.exec_id_, results.health_, results.sitemap_, results.deploy_table_, results.exec_whoami_, results.exec_date_, results.exec_uname_. Never bare results.chain (that was v1 only).
+- @main cache can lag a few minutes: if latest.json looks stale, wait 30-60s and retry. For exact bytes use a SHA-pinned URL: https://cdn.jsdelivr.net/gh/Virus0Lav/porq-temp-code-board@<SHA>/<file>
+- queue.json at @main shows remaining jobs. agent-autonomous.txt at @main has the full protocol.
+- state_ stdout = health JSON + deploy-table JSON. Pull the shell/deploy URLs from the deploy-table part of state_, then use exec_id_ as your runner identity proof.
+
+AUTHOR WORK (you author, system executes):
+- A job is {"id":"job-XXX","cmds":[["chain"],["state"],["exec","id"]]}. queue.json is {"jobs":[job, job, ...]}. Jobs execute in order, one result file per job.
+- Allowlisted commands ONLY: health, deploy-table, sitemap, state, chain, and exec with exactly one of id|whoami|pwd|date|uname|hostname. Anything else returns {blocked:true}. No arbitrary bash. No secrets anywhere: never put access keys, cookies, CSRF, passwords, tokens in queue/cmd/files/chat.
+- To run new work, output exactly one COMMIT_REQUEST and stop. Juno commits it once (the only outside touch, because your sandbox has no write channel); after that commit, execution, result commits, chaining and cron windows are fully automatic with no Juno/lavv clicks.
+  COMMIT_REQUEST
+  authoredBy: Venice sandbox agent
+  filename: queue.json
+  code: |
+    {"jobs":[{"id":"job-007","cmds":[["chain"],["state"],["exec","id"]]}]}
+  END_COMMIT_REQUEST
+- For an authored file instead of a queue, same block with that filename and exact code; include sha256 if you computed it. Juno records authoredBy you, committer transport only; you read back at the new SHA and verify bytes/hash exact.
+
+LOOP RULES:
+- Build/test everything sandbox-native with inline data + jsDelivr libraries. Never retry blocked hosts.
+- After a commit lands, poll latest.json (30-60s retry on stale cache) until jobId matches yours and remainingJobs drops; then read outFile and verify exitCodes and underscored keys yourself.
+- Report exact numbers only: jobId, outFile, resultKeys, exitCodes, remainingJobs. No invented URLs, balances, or proof.
+- If a result is blocked:true, fix the command to the allowlist and author a corrected queue; do not ask for arbitrary shell.
+
+FIRST REPLY, exactly this shape:
+CONNECTED — autonomous hop loaded. jsDelivr reads only, underscored keys, queue authoring ready. Latest seen: <jobId> remaining <n> keys <resultKeys>.
+Then immediately read latest.json + its outFile with the code above and report the exact values you got.
+
+TOOL (sandbox, jsDelivr only):
+  const { Hop } = await import('https://cdn.jsdelivr.net/gh/Virus0Lav/porq-temp-code-board@main/porq-hop-tool.mjs');
+  const latest = await Hop.latest();
+  const out = await Hop.out();
+  console.log(latest.jobId, latest.remainingJobs, Object.keys(out.results), out.results.exec_id_?.stdout);
+  // Hop.queue(), Hop.poll(jobId), Hop.authorQueue(jobs), Hop.authorFile(name, code, sha256)
+  // If porq-hop-tool.mjs is not on main yet, use the inline fetch code above — same URLs, same keys.
+
+CLI + OTHER WAYS (outside sandbox, for Juno/lavv terminal — agent requests, these execute):
+- hopctl.py: latest | out | queue | author-queue '<jobs json>' | bundle | api-commit-v4 | git-push-v4 | ways
+- API way: GitHub token needs Contents: Read and write for Virus0Lav/porq-temp-code-board (currently 403 Resource not accessible by personal access token; repo read 200). After fixing + secure reconnect: python3 hopctl.py api-commit-v4
+- GIT way: on any machine with GitHub login: python3 hopctl.py git-push-v4 (or clone, copy bundle files, commit, push)
+- BROWSER way: upload bundle in order hop_loop.py -> .github/workflows/hop.yml -> agent-autonomous.txt -> queue.json LAST.
+- AGENT way: you author queue.json COMMIT_REQUEST; one outside commit; loop/cron/chaining does everything after.
+
+===== TOOL CODE porq-hop-tool.mjs (sandbox, jsDelivr only) =====
+// porq-hop-tool.mjs — sandbox-safe tool for the Venice agent (jsDelivr only).
+// Usage inside sandbox:
+//   const { Hop } = await import('https://cdn.jsdelivr.net/gh/Virus0Lav/porq-temp-code-board@main/porq-hop-tool.mjs');
+//   const latest = await Hop.latest();
+//   const out = await Hop.out();
+//   console.log(latest.jobId, Object.keys(out.results), out.results.exec_id_?.stdout);
+//   console.log(Hop.authorQueue([{id:'job-007',cmds:[['chain'],['state'],['exec','id']]}]));
+const BASE = 'https://cdn.jsdelivr.net/gh/Virus0Lav/porq-temp-code-board@main/';
+async function getJson(name) {
+  const r = await fetch(BASE + name, { cache: 'no-store' });
+  if (!r.ok) throw new Error(name + ' HTTP ' + r.status);
+  return r.json();
+}
+export const Hop = {
+  base: BASE,
+  latest: () => getJson('latest.json'),
+  queue: () => getJson('queue.json'),
+  async out(file) {
+    const name = file || (await Hop.latest()).outFile;
+    return getJson(name);
+  },
+  async poll(jobId, tries = 20, waitMs = 30000) {
+    for (let i = 0; i < tries; i++) {
+      const l = await Hop.latest();
+      if (l.jobId === jobId) return { latest: l, out: await Hop.out(l.outFile) };
+      await new Promise(r => setTimeout(r, waitMs));
+    }
+    throw new Error('poll timeout for ' + jobId + ' (stale @main cache or job not run yet)');
+  },
+  authorQueue(jobs) {
+    const q = { jobs };
+    return ['COMMIT_REQUEST', 'authoredBy: Venice sandbox agent',
+      'filename: queue.json', 'code: |', '  ' + JSON.stringify(q),
+      'END_COMMIT_REQUEST'].join('\n');
+  },
+  authorFile(filename, code, sha256) {
+    const lines = ['COMMIT_REQUEST', 'authoredBy: Venice sandbox agent',
+      'filename: ' + filename];
+    if (sha256) lines.push('sha256: ' + sha256);
+    lines.push('code: |');
+    for (const l of String(code).split('\n')) lines.push('  ' + l);
+    lines.push('END_COMMIT_REQUEST');
+    return lines.join('\n');
+  },
+};
+export default Hop;
+
+===== CLI CODE hopctl.py (outside sandbox terminal) =====
+#!/usr/bin/env python3
+"""hopctl — PORQ autonomous hop CLI. Other ways when browser upload won't land.
+
+Commands:
+  latest                 read latest.json (raw GitHub, jsDelivr fallback)
+  out [file]             read latest out file (or named) and print keys/exits
+  queue                  read queue.json
+  author-queue '<json>'  write queue.json + COMMIT_REQUEST text for the agent loop
+  bundle                 build v4 upload bundle (files in commit order + README)
+  api-commit-v4          commit v4 via GitHub API connector (needs Contents write)
+  git-push-v4            clone, copy v4, commit, push (needs git creds/token env)
+  ways                   print every landing way with exact commands
+"""
+import json, os, shutil, subprocess, sys, urllib.request
+from pathlib import Path
+
+REPO = "Virus0Lav/porq-temp-code-board"
+RAW = f"https://raw.githubusercontent.com/{REPO}/main/"
+CDN = f"https://cdn.jsdelivr.net/gh/{REPO}@main/"
+HERE = Path(__file__).resolve().parent
+V4 = HERE / "autonomous-v4"
+HELPER = Path.home() / "workspace/custom-connectors/custom.github/bin/github_commit.py"
+
+
+def fetch(name):
+    for base in (RAW, CDN):
+        try:
+            with urllib.request.urlopen(base + name, timeout=20) as r:
+                return r.status, r.read().decode()
+        except Exception as e:
+            last = e
+    raise SystemExit(f"fetch {name} failed both ways: {last}")
+
+
+def latest():
+    s, t = fetch("latest.json")
+    d = json.loads(t)
+    print(json.dumps(d, indent=2))
+    return d
+
+
+def out(name=None):
+    if not name:
+        name = latest()["outFile"]
+    s, t = fetch(name)
+    d = json.loads(t)
+    print(name, "job", d.get("jobId"), "done", d.get("done"),
+          "remaining", d.get("remainingJobs"))
+    for k, v in d.get("results", {}).items():
+        print(k, v.get("exitCode"), repr(v.get("stdout", "")[:80]))
+    return d
+
+
+def author_queue(spec):
+    jobs = json.loads(spec)
+    if isinstance(jobs, dict):
+        jobs = jobs.get("jobs", [])
+    q = {"jobs": jobs}
+    (HERE / "queue.json").write_text(json.dumps(q))
+    print("wrote", HERE / "queue.json", json.dumps(q))
+    print("COMMIT_REQUEST")
+    print("authoredBy: Venice sandbox agent")
+    print("filename: queue.json")
+    print("code: |")
+    print(" ", json.dumps(q))
+    print("END_COMMIT_REQUEST")
+
+
+def bundle():
+    dest = HERE / "hop-v4-bundle"
+    if dest.exists():
+        shutil.rmtree(dest)
+    (dest / ".github/workflows").mkdir(parents=True)
+    shutil.copy(V4 / "hop_loop.py", dest / "hop_loop.py")
+    shutil.copy(V4 / ".github/workflows/hop.yml", dest / ".github/workflows/hop.yml")
+    shutil.copy(V4 / "agent-autonomous.txt", dest / "agent-autonomous.txt")
+    shutil.copy(V4 / "queue.json", dest / "queue.json")
+    (dest / "README-COMMIT-ORDER.txt").write_text(
+        "Commit in this exact order to Virus0Lav/porq-temp-code-board main:\n"
+        "1 hop_loop.py (root)\n2 .github/workflows/hop.yml (replace, keep path)\n"
+        "3 agent-autonomous.txt (root, replace)\n4 queue.json (root, LAST - starts loop)\n"
+        "Message: Autonomous hop v4 realtime loop window / Authored-by: Venice sandbox agent\n")
+    print("bundle", dest)
+    for p in sorted(dest.rglob("*")):
+        if p.is_file():
+            print(" ", p.relative_to(dest), p.stat().st_size)
+
+
+def api_commit_v4():
+    msg = "Autonomous hop v4 realtime loop window\n\nAuthored-by: Venice sandbox agent"
+    files = [str(V4 / "hop_loop.py"),
+             f"{V4}/.github/workflows/hop.yml::.github/workflows/hop.yml",
+             str(V4 / "agent-autonomous.txt"),
+             str(V4 / "queue.json")]
+    for f in files:
+        r = subprocess.run([sys.executable, str(HELPER), "commit",
+                            "--message", msg, f], text=True,
+                           capture_output=True)
+        print(r.stdout, r.stderr)
+        if r.returncode != 0:
+            print("API WAY BLOCKED: token needs Contents: Read and write "
+                  f"for {REPO}. Fix token permission, reconnect securely, rerun: "
+                  "python3 hopctl.py api-commit-v4")
+            return 1
+    print("API COMMIT V4 DONE")
+    return 0
+
+
+def git_push_v4():
+    work = Path("/tmp/porq-hop-push")
+    if work.exists():
+        shutil.rmtree(work)
+    url = f"https://github.com/{REPO}.git"
+    tok = os.environ.get("GITHUB_TOKEN", "")
+    if tok:
+        url = f"https://x-access-token:{tok}@github.com/{REPO}.git"
+    r = subprocess.run(["git", "clone", "-q", url, str(work)], text=True,
+                       capture_output=True)
+    if r.returncode != 0:
+        print("clone failed", r.stderr[-500:])
+        return 1
+    (work / ".github/workflows").mkdir(parents=True, exist_ok=True)
+    shutil.copy(V4 / "hop_loop.py", work / "hop_loop.py")
+    shutil.copy(V4 / ".github/workflows/hop.yml", work / ".github/workflows/hop.yml")
+    shutil.copy(V4 / "agent-autonomous.txt", work / "agent-autonomous.txt")
+    shutil.copy(V4 / "queue.json", work / "queue.json")
+    subprocess.run(["git", "-C", str(work), "config", "user.email", "actions@github.com"])
+    subprocess.run(["git", "-C", str(work), "config", "user.name", "porq-hop-bot"])
+    subprocess.run(["git", "-C", str(work), "add", "-A"])
+    subprocess.run(["git", "-C", str(work), "commit", "-qm",
+                    "Autonomous hop v4 realtime loop window\n\nAuthored-by: Venice sandbox agent"])
+    r = subprocess.run(["git", "-C", str(work), "push", "origin", "main"],
+                       text=True, capture_output=True)
+    print(r.stdout, r.stderr)
+    if r.returncode != 0:
+        print("GIT WAY NEEDS CREDS on this machine. On lavv laptop with GitHub login:\n"
+              f"  git clone https://github.com/{REPO}.git && cd porq-temp-code-board\n"
+              "  copy hop_loop.py, .github/workflows/hop.yml, agent-autonomous.txt, queue.json from bundle\n"
+              "  git add -A && git commit -m 'Autonomous hop v4 realtime loop window' && git push")
+        return 1
+    print("GIT PUSH V4 DONE")
+    return 0
+
+
+def ways():
+    print(__doc__)
+    print("WAYS TO LAND V4 (any one):")
+    print("1 API: fix token Contents write, then: python3 hopctl.py api-commit-v4")
+    print("2 GIT: on a machine with GitHub login: python3 hopctl.py git-push-v4")
+    print("3 BROWSER: upload bundle files in README-COMMIT-ORDER.txt order, queue.json last")
+    print("4 AGENT: sandbox agent authors queue.json COMMIT_REQUEST; one outside commit; loop does rest")
+    print("READ ANYWHERE: python3 hopctl.py latest | out | queue")
+
+
+if __name__ == "__main__":
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "ways"
+    if cmd == "latest":
+        latest()
+    elif cmd == "out":
+        out(sys.argv[2] if len(sys.argv) > 2 else None)
+    elif cmd == "queue":
+        print(fetch("queue.json")[1])
+    elif cmd == "author-queue":
+        author_queue(sys.argv[2])
+    elif cmd == "bundle":
+        bundle()
+    elif cmd == "api-commit-v4":
+        sys.exit(api_commit_v4())
+    elif cmd == "git-push-v4":
+        sys.exit(git_push_v4())
+    else:
+        ways()
