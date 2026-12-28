@@ -29,3 +29,9 @@ Exact bot read code (sandbox-safe, jsDelivr only):
   console.log(out.results.chain_?.exitCode, out.results.state_?.exitCode, out.results.exec_id_?.stdout);
   // state_ stdout contains health JSON + deploy-table JSON; parse the deploy-table part to get URLs, then use exec_id_ proof.
   // If latest.json looks stale (@main cache), wait 30-60s and retry; do not fetch game.porq.site or github.com from the sandbox.
+
+v4 REALTIME LOOP WINDOW:
+- Each cron tick (*/5) starts one run that loops internally for 285s, polling origin/main every 10s.
+- A queue.json job or changed cmd.json committed during the window executes within ~10s, result committed+pushed immediately, loop keeps running.
+- At 285s the run stops cleanly; next cron tick starts a fresh window. Concurrency group prevents overlap, queued tick starts right after.
+- Bot use unchanged: latest.json -> outFile -> underscored keys. remainingJobs tells queue depth.
