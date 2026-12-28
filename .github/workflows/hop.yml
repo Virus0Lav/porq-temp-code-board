@@ -19,18 +19,23 @@ jobs:
           [ -f cmd.json ] || exit 0
           OUT="out-$(date -u +%Y%m%d-%H%M%S).json"
           python3 - "$OUT" <<'PY'
-          import json, subprocess, sys, datetime
+          import json, re, subprocess, sys, datetime
           out=sys.argv[1]
           cmds=json.load(open('cmd.json')).get('cmds',[])
-          allowed={'health','deploy-table','sitemap','state','chain'}
+          allowed={'health','deploy-table','sitemap','state','chain','exec'}
+          exec_allowed={'id','whoami','pwd','date','uname','hostname'}
           results={}
           for c in cmds:
-              if c not in allowed:
-                  results[c]={'blocked':True}
+              parts=c if isinstance(c,list) else str(c).split()
+              parts=[str(p) for p in parts]
+              key=re.sub(r'[^A-Za-z0-9]+','_','_'.join(parts)).strip('_')+'_'
+              ok=bool(parts) and parts[0] in allowed and (parts[0]!='exec' or (len(parts)==2 and parts[1] in exec_allowed))
+              if not ok:
+                  results[key]={'blocked':True,'cmd':parts}
                   continue
-              p=subprocess.run(['bash','runner.sh',c],capture_output=True,text=True,timeout=60)
-              results[c]={'exitCode':p.returncode,'stdout':p.stdout[-4000:],'stderr':p.stderr[-1000:]}
-          json.dump({'started':datetime.datetime.now(datetime.timezone.utc).isoformat(),'cmds':cmds,'results':results,'done':True},open(out,'w'),indent=2)
+              p=subprocess.run(['bash','runner.sh']+parts,capture_output=True,text=True,timeout=60)
+              results[key]={'exitCode':p.returncode,'stdout':p.stdout[-20000:],'stderr':p.stderr[-2000:]}
+          json.dump({'started':datetime.datetime.now(datetime.timezone.utc).isoformat(),'version':2,'cmds':cmds,'results':results,'done':True},open(out,'w'),indent=2)
           print(out)
           PY
           git config user.email "actions@github.com"
