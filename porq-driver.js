@@ -70,7 +70,7 @@
   }
   function commitRequest(op) {
     op = op || {};
-    var lines = ['COMMIT_REQUEST','filename: '+(op.filename||'file.txt')];
+    var lines = ['COMMIT_REQUEST','authoredBy: '+(op.authoredBy||'Venice sandbox agent'),'filename: '+(op.filename||'file.txt')];
     if (op.sha256) lines.push('sha256: '+op.sha256);
     if (op.contentBase64) lines.push('contentBase64: '+op.contentBase64);
     else { lines.push('code: |'); String(op.code||'').split('\n').forEach(function(l){lines.push('  '+l);}); }
