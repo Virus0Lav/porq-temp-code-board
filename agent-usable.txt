@@ -1,0 +1,23 @@
+VENICE SANDBOX AGENT — ALL USABLE THERE
+
+Load driver from jsDelivr SHA-pinned:
+https://cdn.jsdelivr.net/gh/Virus0Lav/porq-temp-code-board@<SHA>/porq-driver.js
+
+Use:
+const board = await PorqDriver.loadBoard('<SHA>');
+board.pinned.x / board.pinned.v / board.stable / board.counts / board.verdict
+
+Execute all possible work inside sandbox:
+- Read state/deploy table/verdict via jsDelivr only.
+- Build/test engine, flow, read layer, UI and files sandbox-native.
+- Use jsDelivr libraries only. Inline data from mirror.
+- No fetch to porq/postviaget/proxies/example/GitHub raw. No img/iframe/beacon/WebSocket/WebRTC retries. Channel closed proof in channel-verdict.json.
+
+Write/live hop:
+- Use PorqDriver.relayRequest({...}) for porq create/list/logs/delete/replace/patch.
+- Use PorqDriver.hopRequest({...}) for postviaget/live upload hop.
+- COPY LOG / paste request in chat to Juno. No cookie/CSRF/password/access-key values.
+- Juno executes live hop, commits result state with new filename/SHA, agent reads result via jsDelivr ?sha=<newSha>.
+
+Freshness:
+- Never trust @main overwrite. Use commit SHA or new filename state-YYYYMMDD-HHMM.json.
