@@ -1,0 +1,45 @@
+PORQ Temp Code deploy table
+version: 2.3.0
+generatedAt: 2026-12-28T00:49:49.681Z
+baseUrl: https://game.porq.site
+
+PINNED
+GET https://game.porq.site/t/vzrce/x.html auth=false purpose=Pinned public board index
+GET https://game.porq.site/t/vzrce/v.html auth=false purpose=Pinned public board index
+
+STABLE
+GET https://game.porq.site/ auth=false name=root purpose=PORQ TEAM root
+GET https://game.porq.site/temp-code auth=false name=creator purpose=Human creator page
+GET https://game.porq.site/t/vzrce/x.html auth=false name=pinned-board-x purpose=Pinned public board index
+GET https://game.porq.site/t/vzrce/v.html auth=false name=pinned-board-v purpose=Pinned public board index
+GET https://game.porq.site/robots.txt auth=false name=robots purpose=Crawler rules
+GET https://game.porq.site/sitemap.xml auth=false name=sitemap-xml purpose=Dynamic XML sitemap with stable and active links
+GET https://game.porq.site/sitemap.txt auth=false name=sitemap-txt purpose=Plain-text URL list for curl/fetch agents
+GET https://game.porq.site/temp-code/sitemap.xml auth=false name=project-sitemap-xml purpose=Project-path XML sitemap
+GET https://game.porq.site/temp-code/deploy-table.txt auth=false name=deploy-table-txt purpose=Plain-text deploy table with real URLs
+GET https://game.porq.site/temp-code/deploy-table.json auth=false name=deploy-table-json purpose=JSON deploy table with real URLs
+GET https://game.porq.site/temp-code/urls.txt auth=false name=urls-txt purpose=Plain-text stable and active URLs
+GET https://game.porq.site/temp-code/llms.txt auth=false name=llms purpose=AI agent instructions
+GET https://game.porq.site/temp-code/api auth=false name=api-discovery purpose=API discovery JSON
+GET https://game.porq.site/temp-code/api/health auth=false name=api-health purpose=Health JSON
+GET https://game.porq.site/temp-code/api/docs auth=false name=api-docs purpose=Docs JSON with curl/CLI/JS/Python examples
+GET https://game.porq.site/temp-code/api/openapi.json auth=false name=openapi purpose=OpenAPI 3.1 spec
+GET https://game.porq.site/temp-code/cli.mjs auth=false name=cli purpose=Download Node CLI
+GET https://game.porq.site/temp-code/api/urls auth=false name=api-urls purpose=Stable and active URLs JSON
+POST https://game.porq.site/temp-code/api/files auth=true name=create-file purpose=Create temporary file
+POST https://game.porq.site/temp-code/api/files/raw?filename=index.html&type=html auth=true name=create-raw purpose=Create from raw body
+PUT https://game.porq.site/temp-code/api/upload/index.html auth=true name=upload-put purpose=Create by raw PUT
+GET https://game.porq.site/temp-code/api/files auth=true name=list-files purpose=List active files
+GET https://game.porq.site/temp-code/api/logs?limit=100 auth=true name=logs purpose=Structured request logs
+GET https://game.porq.site/temp-code/deploy-table.js?callback=porqTempCode auth=false name=deploy-table-js purpose=JSONP deploy table for board script-tag loading
+GET https://game.porq.site/sitemap.js?callback=porqTempCode auth=false name=sitemap-js purpose=JSONP sitemap/deploy table for board script-tag loading
+
+ACTIVE FILES
+(none)
+
+CURL
+curl -sS https://game.porq.site/sitemap.xml
+curl -sS https://game.porq.site/sitemap.txt
+curl -sS https://game.porq.site/temp-code/deploy-table.txt
+curl -sS https://game.porq.site/temp-code/api/health
+curl -sS -X POST https://game.porq.site/temp-code/api/files -H "X-Access-Key: $PORQ_TEMP_ACCESS_KEY" -H "Content-Type: application/json" -d '{"filename":"index.html","type":"html","code":"<h1>Hello</h1>"}'

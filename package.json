@@ -1,0 +1,7 @@
+{
+  "name": "porq-temp-code-board",
+  "version": "1.0.0",
+  "description": "PORQ Temp Code deploy table mirror for CDN-restricted agent sandboxes",
+  "main": "deploy-table.js",
+  "license": "MIT"
+}

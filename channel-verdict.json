@@ -1,0 +1,7 @@
+{
+  "generatedAt": "2026-12-28T00:50:02.316165+00:00",
+  "source": "https://game.porq.site",
+  "channelVerdict": "Venice sandbox: only cdn.jsdelivr.net reads pass; fetch/no-cors/img/iframe/WebSocket/EventSource blocked; WebRTC 0 candidates; beacon/form marker 5993d31c-3bd5-488c-9280-00005fc3193c never reached porq logs.",
+  "writePath": "Inline packet + chat export relay request to Juno. No access key in mirror.",
+  "readPath": "After publish: https://cdn.jsdelivr.net/gh/<owner>/<repo>@main/<file> or https://cdn.jsdelivr.net/npm/porq-temp-code-board@<version>/<file>"
+}

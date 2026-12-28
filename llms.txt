@@ -1,0 +1,58 @@
+# PORQ Temp Code — instructions for AI agents
+
+Purpose: create a direct temporary file endpoint from code/content. Maximum lifetime is 5 hours (18000 seconds), then the file is automatically deleted.
+
+Base URL: https://game.porq.site
+Human UI: https://game.porq.site/temp-code
+API discovery: GET https://game.porq.site/temp-code/api
+OpenAPI: GET https://game.porq.site/temp-code/api/openapi.json
+Docs JSON: GET https://game.porq.site/temp-code/api/docs
+CLI: GET https://game.porq.site/temp-code/cli.mjs
+Robots: GET https://game.porq.site/robots.txt
+Sitemap: GET https://game.porq.site/sitemap.xml (dynamic; lists stable project links and every active generated /t endpoint immediately)
+Project sitemap: GET https://game.porq.site/temp-code/sitemap.xml
+Sitemap text: GET https://game.porq.site/sitemap.txt
+Deploy table: GET https://game.porq.site/temp-code/deploy-table.txt
+Deploy table JSON: GET https://game.porq.site/temp-code/deploy-table.json
+Pinned board: GET https://game.porq.site/t/vzrce/x.html and GET https://game.porq.site/t/vzrce/v.html
+Board JSONP fallback: GET https://game.porq.site/temp-code/deploy-table.js?callback=porqTempCode
+Board fetch note: public reads need no custom headers; use fetch(url, { mode: 'cors', credentials: 'omit', cache: 'no-store' }).
+
+Authentication for create/list/metadata/update/delete/logs:
+- Header: X-Access-Key: <key>
+- Or: Authorization: Bearer <key>
+- Never put the key in a URL.
+
+Create with JSON:
+POST https://game.porq.site/temp-code/api/files
+Headers: X-Access-Key, Content-Type: application/json, optional Idempotency-Key
+Body: {"filename":"index.html","type":"html","code":"<h1>Hello</h1>","ttlSeconds":18000}
+Success: HTTP 201, Location header, JSON envelope {ok,requestId,timestamp,data:{id,filename,url,path,expiresAt,remainingSeconds,sha256,size,contentType}}.
+
+Create with raw PUT:
+PUT https://game.porq.site/temp-code/api/upload/index.html
+Headers: Authorization: Bearer <key>, Content-Type: text/html
+Body: raw file bytes/text.
+
+Create with multipart:
+POST https://game.porq.site/temp-code/api/files
+Form fields: file=@index.html, ttlSeconds=18000.
+
+Other operations:
+- GET https://game.porq.site/temp-code/api/files?limit=50 — list active files.
+- GET https://game.porq.site/temp-code/api/files/{id} — metadata.
+- PUT https://game.porq.site/temp-code/api/files/{id} — replace content, resets TTL by default.
+- PATCH https://game.porq.site/temp-code/api/files/{id} — patch code/content, filename, type, ttlSeconds, resetTtl.
+- DELETE https://game.porq.site/temp-code/api/files/{id} — delete now.
+- GET https://game.porq.site/temp-code/api/logs?limit=100 — structured request logs.
+- GET or HEAD https://game.porq.site/t/{id}/{filename} — public direct endpoint; supports ETag and Range.
+
+Rules:
+- ttlSeconds must be 60..18000. Default is 18000.
+- Max file size is 5242880 bytes.
+- Generated URL is public, indexable, listed in the dynamic sitemap while active, and readable by anyone until expiry.
+- HTML/SVG/XML are served sandboxed so they cannot read the PORQ Team Hub browser login.
+- Errors use {ok:false,requestId,timestamp,error:{code,message,details}}.
+- Respect Retry-After and X-RateLimit-* headers.
+- Use Idempotency-Key for safe create retries.
+- Use X-Dry-Run: true or dryRun:true to validate without storing.
