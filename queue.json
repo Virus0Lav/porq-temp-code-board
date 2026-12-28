@@ -3,18 +3,6 @@
     {
       "cmds": [
         [
-          "health"
-        ],
-        [
-          "exec",
-          "date"
-        ]
-      ],
-      "id": "job-005"
-    },
-    {
-      "cmds": [
-        [
           "sitemap"
         ]
       ],
