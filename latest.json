@@ -1,22 +1,17 @@
 {
-  "started": "2026-12-28T01:44:57.160645+00:00",
+  "started": "2026-12-28T01:44:58.563064+00:00",
   "version": 4,
   "event": "push",
-  "jobId": "job-005",
-  "outFile": "out-20261228-014457.json",
+  "jobId": "job-006",
+  "outFile": "out-20261228-014458.json",
   "cmds": [
     [
-      "health"
-    ],
-    [
-      "exec",
-      "date"
+      "sitemap"
     ]
   ],
   "resultKeys": [
-    "health_",
-    "exec_date_"
+    "sitemap_"
   ],
   "done": true,
-  "remainingJobs": 1
+  "remainingJobs": 0
 }

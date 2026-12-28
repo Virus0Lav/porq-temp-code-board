@@ -1,0 +1,20 @@
+{
+  "started": "2026-12-28T01:44:58.563064+00:00",
+  "version": 4,
+  "event": "push",
+  "jobId": "job-006",
+  "cmds": [
+    [
+      "sitemap"
+    ]
+  ],
+  "results": {
+    "sitemap_": {
+      "exitCode": 0,
+      "stdout": "https://game.porq.site/\nhttps://game.porq.site/temp-code\nhttps://game.porq.site/t/vzrce/x.html\nhttps://game.porq.site/t/vzrce/v.html\nhttps://game.porq.site/robots.txt\nhttps://game.porq.site/sitemap.xml\nhttps://game.porq.site/sitemap.txt\nhttps://game.porq.site/temp-code/sitemap.xml\nhttps://game.porq.site/temp-code/deploy-table.txt\nhttps://game.porq.site/temp-code/deploy-table.json\nhttps://game.porq.site/temp-code/urls.txt\nhttps://game.porq.site/temp-code/llms.txt\nhttps://game.porq.site/temp-code/api\nhttps://game.porq.site/temp-code/api/health\nhttps://game.porq.site/temp-code/api/docs\nhttps://game.porq.site/temp-code/api/openapi.json\nhttps://game.porq.site/temp-code/cli.mjs\nhttps://game.porq.site/temp-code/api/urls\nhttps://game.porq.site/temp-code/api/files\nhttps://game.porq.site/temp-code/api/files/raw?filename=index.html&type=html\nhttps://game.porq.site/temp-code/api/upload/index.html\nhttps://game.porq.site/temp-code/api/files\nhttps://game.porq.site/temp-code/api/logs?limit=100\nhttps://game.porq.site/temp-code/deploy-table.js?callback=porqTempCode\nhttps://game.porq.site/sitemap.js?callback=porqTempCode\n",
+      "stderr": ""
+    }
+  },
+  "done": true,
+  "remainingJobs": 0
+}
