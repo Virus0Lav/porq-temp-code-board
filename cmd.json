@@ -1,1 +1,1 @@
-{"cmds":["chain","state"]}
+{"cmds":[["chain"],["state"],["exec","id"]]}
