@@ -68,6 +68,15 @@
       'Rules: no cookie/CSRF/password/access-key values. Juno injects secrets securely outside sandbox.'
     ].join('\n');
   }
+  function commitRequest(op) {
+    op = op || {};
+    var lines = ['COMMIT_REQUEST','filename: '+(op.filename||'file.txt')];
+    if (op.sha256) lines.push('sha256: '+op.sha256);
+    if (op.contentBase64) lines.push('contentBase64: '+op.contentBase64);
+    else { lines.push('code: |'); String(op.code||'').split('\n').forEach(function(l){lines.push('  '+l);}); }
+    lines.push('END_COMMIT_REQUEST');
+    return lines.join('\n');
+  }
   function copyLog(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
     var ta = document.createElement('textarea');
@@ -89,5 +98,5 @@
     eq('hop', hopRequest({targetUrl:'https://example.com'}).includes('POSTVIAGET_HOP_REQUEST'), true);
     return out;
   }
-  global.PorqDriver = {REPO:REPO, cleanSha:cleanSha, mirrorUrl:mirrorUrl, readText:readText, readJson:readJson, loadBoard:loadBoard, relayRequest:relayRequest, hopRequest:hopRequest, copyLog:copyLog, selfTest:selfTest};
+  global.PorqDriver = {REPO:REPO, cleanSha:cleanSha, mirrorUrl:mirrorUrl, readText:readText, readJson:readJson, loadBoard:loadBoard, relayRequest:relayRequest, hopRequest:hopRequest, commitRequest:commitRequest, copyLog:copyLog, selfTest:selfTest};
 })(typeof window !== 'undefined' ? window : globalThis);

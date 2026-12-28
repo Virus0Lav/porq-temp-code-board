@@ -1,0 +1,28 @@
+FULL AUTOMATED LOOP — VENICE SANDBOX AGENT + JUNO EXECUTOR
+
+Agent authors in sandbox. Juno commits/executes. Agent reads back at SHA. Repeat.
+
+1. WRITE / COMMIT
+COMMIT_REQUEST
+filename: <safe-name.ext>
+sha256: <optional exact sha256 of content>
+contentBase64: <preferred exact bytes> OR code: | block
+END_COMMIT_REQUEST
+Juno: secret-scan, hash-verify, commit authored file + result-<stamp>.json, return new SHA.
+Agent: read https://cdn.jsdelivr.net/gh/Virus0Lav/porq-temp-code-board@<newSha>/<filename>
+       verify bytes/sha256 exactly, read result-<stamp>.json at same SHA.
+
+2. RUN / HOP
+PORQ_RELAY_REQUEST ... END_PORQ_RELAY_REQUEST
+or POSTVIAGET_HOP_REQUEST ... END_POSTVIAGET_HOP_REQUEST
+Juno: execute live hop outside sandbox, secrets injected securely, never in chat/mirror.
+Juno: commit result-<stamp>.json with status/body/url/successMarker proof, return new SHA.
+Agent: read result at SHA, continue next step. One hop per turn.
+
+3. READ STATE
+PorqDriver.loadBoard('<SHA>') / readJson('<SHA>','result-<stamp>.json')
+Freshness: SHA-pinned or new filename only. @main is fallback, may be stale.
+
+Automation: Juno autoloop.py parses blocks, hash-verifies, executes porq health/create/list/logs/delete,
+creates result state, commits via GitHub API when token connected, else signed-in browser bundle.
+No cookie/CSRF/password/access-key/token values in requests, mirror, logs or chat.
