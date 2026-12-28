@@ -1,16 +1,44 @@
 {
-  "started": "2026-12-28T01:44:58.563064+00:00",
+  "started": "2026-12-28T01:50:26.997026+00:00",
   "version": 4,
   "event": "push",
-  "jobId": "job-006",
-  "outFile": "out-20261228-014458.json",
+  "jobId": "job-007",
+  "outFile": "out-20261228-015026.json",
   "cmds": [
     [
-      "sitemap"
+      "chain"
+    ],
+    [
+      "state"
+    ],
+    [
+      "deploy-table"
+    ],
+    [
+      "exec",
+      "id"
+    ],
+    [
+      "exec",
+      "whoami"
+    ],
+    [
+      "exec",
+      "hostname"
+    ],
+    [
+      "exec",
+      "pwd"
     ]
   ],
   "resultKeys": [
-    "sitemap_"
+    "chain_",
+    "state_",
+    "deploy_table_",
+    "exec_id_",
+    "exec_whoami_",
+    "exec_hostname_",
+    "exec_pwd_"
   ],
   "done": true,
   "remainingJobs": 0

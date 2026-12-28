@@ -1,1 +1,3 @@
-{"jobs":[{"id":"job-007","cmds":[["chain"],["state"],["deploy-table"],["exec","id"],["exec","whoami"],["exec","hostname"],["exec","pwd"]]}]}
+{
+  "jobs": []
+}
