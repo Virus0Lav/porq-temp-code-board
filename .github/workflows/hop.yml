@@ -1,0 +1,43 @@
+name: hop
+on:
+  workflow_dispatch:
+  push:
+    paths: ['cmd.json']
+permissions:
+  contents: write
+concurrency:
+  group: porq-hop
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: exec allowlisted cmds
+        run: |
+          [ -f cmd.json ] || exit 0
+          OUT="out-$(date -u +%Y%m%d-%H%M%S).json"
+          python3 - "$OUT" <<'PY'
+          import json, subprocess, sys, datetime
+          out=sys.argv[1]
+          cmds=json.load(open('cmd.json')).get('cmds',[])
+          allowed={'health','deploy-table','sitemap','state','chain'}
+          results={}
+          for c in cmds:
+              if c not in allowed:
+                  results[c]={'blocked':True}
+                  continue
+              p=subprocess.run(['bash','runner.sh',c],capture_output=True,text=True,timeout=60)
+              results[c]={'exitCode':p.returncode,'stdout':p.stdout[-4000:],'stderr':p.stderr[-1000:]}
+          json.dump({'started':datetime.datetime.now(datetime.timezone.utc).isoformat(),'cmds':cmds,'results':results,'done':True},open(out,'w'),indent=2)
+          print(out)
+          PY
+          git config user.email "actions@github.com"
+          git config user.name "porq-hop-bot"
+          git add "$OUT"
+          git commit -m "hop $OUT
+
+          Authored-by: Venice sandbox agent
+          Executed-by: GitHub Actions"
+          git push
