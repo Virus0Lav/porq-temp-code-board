@@ -1,0 +1,47 @@
+{
+  "started": "2026-12-28T01:40:03.936249+00:00",
+  "version": 3,
+  "event": "workflow_dispatch",
+  "jobId": "job-002",
+  "cmds": [
+    [
+      "health"
+    ],
+    [
+      "exec",
+      "whoami"
+    ],
+    [
+      "exec",
+      "date"
+    ],
+    [
+      "exec",
+      "uname"
+    ]
+  ],
+  "results": {
+    "health_": {
+      "exitCode": 0,
+      "stdout": "{\"ok\":true,\"requestId\":\"184eea35-c377-4e71-89da-113ad46939f5\",\"timestamp\":\"2026-12-28T01:40:03.892Z\",\"data\":{\"status\":\"ok\",\"version\":\"2.3.0\",\"serverTime\":\"2026-12-28T01:40:03.892Z\",\"uptimeSeconds\":4496,\"ttlSeconds\":18000,\"maxFileBytes\":5242880,\"activeFiles\":0,\"totalBytes\":0}}",
+      "stderr": ""
+    },
+    "exec_whoami_": {
+      "exitCode": 0,
+      "stdout": "runner\n",
+      "stderr": ""
+    },
+    "exec_date_": {
+      "exitCode": 0,
+      "stdout": "2026-12-28T01:40:03Z\n",
+      "stderr": ""
+    },
+    "exec_uname_": {
+      "exitCode": 0,
+      "stdout": "Linux runnervmee2he 7.0.0-1024-azure #25-Ubuntu SMP PREEMPT Wed Dec  2 14:21:04 UTC 2026 x86_64 GNU/Linux\n",
+      "stderr": ""
+    }
+  },
+  "done": true,
+  "remainingJobs": 1
+}

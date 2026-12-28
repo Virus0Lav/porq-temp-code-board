@@ -3,26 +3,6 @@
     {
       "cmds": [
         [
-          "health"
-        ],
-        [
-          "exec",
-          "whoami"
-        ],
-        [
-          "exec",
-          "date"
-        ],
-        [
-          "exec",
-          "uname"
-        ]
-      ],
-      "id": "job-002"
-    },
-    {
-      "cmds": [
-        [
           "sitemap"
         ],
         [
