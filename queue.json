@@ -1,0 +1,1 @@
+{"jobs":[{"cmds":[["chain"],["state"],["exec","id"]],"id":"job-001"},{"cmds":[["health"],["exec","whoami"],["exec","date"],["exec","uname"]],"id":"job-002"},{"cmds":[["sitemap"],["deploy-table"]],"id":"job-003"}]}
