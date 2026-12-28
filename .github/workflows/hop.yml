@@ -14,72 +14,14 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
-      - name: exec allowlisted cmds
+        with:
+          fetch-depth: 0
+      - name: realtime loop window
         env:
           EVENT_NAME: ${{ github.event_name }}
-        run: |
-          OUT="out-$(date -u +%Y%m%d-%H%M%S).json"
-          python3 - "$OUT" <<'PY'
-          import json, os, re, subprocess, sys, datetime
-          out=sys.argv[1]
-          event=os.environ.get('EVENT_NAME','')
-          queue={'jobs':[]}
-          if os.path.exists('queue.json'):
-              try: queue=json.load(open('queue.json'))
-              except Exception: queue={'jobs':[]}
-          jobs=queue.get('jobs',[]) if isinstance(queue,dict) else []
-          job=None
-          if jobs:
-              job=jobs[0]; cmds=job.get('cmds',[]); job_id=str(job.get('id','job'))
-          elif event=='schedule':
-              open('.hop-noop','w').write('queue empty\n'); print('NOOP queue empty'); sys.exit(0)
-          else:
-              cmds=json.load(open('cmd.json')).get('cmds',[]) if os.path.exists('cmd.json') else []
-              job_id='cmd'
-          allowed={'health','deploy-table','sitemap','state','chain','exec'}
-          exec_allowed={'id','whoami','pwd','date','uname','hostname'}
-          results={}
-          for c in cmds:
-              parts=c if isinstance(c,list) else str(c).split()
-              parts=[str(p) for p in parts]
-              key=re.sub(r'[^A-Za-z0-9]+','_','_'.join(parts)).strip('_')+'_'
-              ok=bool(parts) and parts[0] in allowed and (parts[0]!='exec' or (len(parts)==2 and parts[1] in exec_allowed))
-              if not ok:
-                  results[key]={'blocked':True,'cmd':parts}; continue
-              p=subprocess.run(['bash','runner.sh']+parts,capture_output=True,text=True,timeout=60)
-              results[key]={'exitCode':p.returncode,'stdout':p.stdout[-20000:],'stderr':p.stderr[-2000:]}
-          started=datetime.datetime.now(datetime.timezone.utc).isoformat()
-          remaining=jobs[1:] if job else []
-          json.dump({'started':started,'version':3,'event':event,'jobId':job_id,'cmds':cmds,'results':results,'done':True,'remainingJobs':len(remaining)},open(out,'w'),indent=2)
-          json.dump({'started':started,'version':3,'event':event,'jobId':job_id,'outFile':out,'cmds':cmds,'resultKeys':list(results.keys()),'done':True,'remainingJobs':len(remaining)},open('latest.json','w'),indent=2)
-          if job:
-              json.dump({'jobs':remaining},open('queue.json','w'),indent=2)
-          print(out)
-          PY
-          if [ -f .hop-noop ]; then echo "queue empty, no commit"; exit 0; fi
-          git config user.email "actions@github.com"
-          git config user.name "porq-hop-bot"
-          git add "$OUT" latest.json queue.json
-          git diff --cached --quiet && exit 0
-          git commit -m "hop $OUT
-
-          Authored-by: Venice sandbox agent
-          Executed-by: GitHub Actions"
-          git push
-      - name: chain next job immediately
-        if: success()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          REMAINING=$(python3 -c "import json,os; print(len(json.load(open('queue.json')).get('jobs',[])) if os.path.exists('queue.json') else 0)")
-          echo "remaining jobs: $REMAINING"
-          if [ "$REMAINING" -gt 0 ]; then
-            curl -sS -X POST \
-              -H "Authorization: Bearer $GH_TOKEN" \
-              -H "Accept: application/vnd.github+json" \
-              "https://api.github.com/repos/${{ github.repository }}/actions/workflows/hop.yml/dispatches" \
-              -d '{"ref":"main"}' -w '\ndispatch HTTP %{http_code}\n'
-          fi
+          LOOP_SECONDS: '285'
+          POLL_SECONDS: '10'
+        run: python3 hop_loop.py
